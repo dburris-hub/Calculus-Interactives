@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differentiation Practice Tests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global',scale:1.05},options:{enableMenu:false}};
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+/* VOICE: calm, study-desk, clear for students
+   IDEA: a stack of index flashcards on graph paper; flip a card to check your work
+   PICTURE: the card grid itself, starting right under a short title
+   COLOUR and TYPE: graph-paper white, ink black, red-pen accent for answers; Space Grotesk titles, Atkinson Hyperlegible body, MathJax for math
+   LAYOUT: title + form tabs + controls, then a responsive grid of cards; one column on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfe,#11141a);--grid:light-dark(#e3e9f3,#1d2330);
+--card:light-dark(#ffffff,#1a1f29);--back:light-dark(#fff8e6,#2a2414);
+--ink:light-dark(#15181f,#eef1f6);--soft:light-dark(#5a6272,#a3abba);
+--line:light-dark(#d5dbe6,#2e3644);--red:light-dark(#c62828,#ff7a72);--blue:light-dark(#1f4fd1,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
+background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+h1{font:700 clamp(30px,5vw,46px)/1.05 "Space Grotesk",sans-serif;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 22px;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px;position:sticky;top:0;z-index:5;padding:10px 0;background:var(--bg)}
+.tabs{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.tabs button{border:0;border-radius:0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.seg label{color:var(--soft);font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.card{perspective:1400px;cursor:pointer;border:0;padding:0;background:none;text-align:left;width:100%;min-height:0;font-size:17px}
+.inner{display:grid;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;height:100%}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:18px 20px 16px;border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line),0 10px 24px -18px #0006;display:flex;flex-direction:column}
+.front{background:var(--card)}
+.back{background:var(--back);transform:rotateY(180deg)}
+.num{font:700 15px "Space Grotesk",sans-serif;color:var(--blue);margin-bottom:6px;display:flex;justify-content:space-between}
+.num span{color:var(--soft);font-weight:600}
+.q{margin:0 0 12px;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opts li{display:flex;gap:.6em;align-items:baseline;overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.opts b{flex:none;width:1.4em}
+.hint{margin-top:auto;padding-top:12px;font-size:14px;color:var(--soft)}
+.ans{font:700 26px/1.1 "Space Grotesk",sans-serif;color:var(--red);margin:2px 0 10px}
+.ans small{display:block;font:400 17px/1.5 "Atkinson Hyperlegible",sans-serif;color:var(--ink);margin-top:8px;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+.sol{margin:0;font-size:16.5px;line-height:1.75;overflow-x:auto;overflow-y:hidden}
+.mode-answer .sol{display:none}
+mjx-container{color:inherit}
+table.t{border-collapse:collapse;margin:8px 0 4px;font-size:15px}
+table.t td{border:1px solid var(--line);padding:4px 12px;text-align:center}
+table.t td:first-child{text-align:left}
+.score{color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:14px;margin-top:28px}
+@media(max-width:600px){.seg{margin-left:0}.bar{position:static}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.card .back{visibility:hidden}.card.flipped .back{visibility:visible}.card.flipped .front{visibility:hidden}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Differentiation Practice Tests</h1>
+<p class="sub">Work each problem first, then tap the card to flip it and check your answer. Tap again to flip it back.</p>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-a" aria-selected="true">Form A</button>
+    <button role="tab" id="tab-b" aria-selected="false">Form B</button>
+  </div>
+  <button id="flipAll">Flip all</button>
+  <button id="reset">Reset</button>
+  <div class="seg" role="group" aria-label="Back of card shows">
+    <label>Back shows:</label>
+    <button id="mSol" aria-pressed="true">Answer + solution</button>
+    <button id="mAns" aria-pressed="false">Answer only</button>
+  </div>
+</div>
+<p class="score" id="score"></p>
+<div class="grid" id="grid"></div>
+<footer>24 multiple-choice questions per form, 2 points each (48 points total). No calculator.</footer>
+</div>
+
+<script type="text/plain" id="form-a">
+Q: Which expression is the limit definition of the derivative of \(f(x)=\dfrac{1}{x}\) at the point \(\left(2,\tfrac12\right)\)?
+A: \(\displaystyle\lim_{h\to0}\frac{\frac{1}{2+h}+\frac12}{h}\)
+B: \(\displaystyle\lim_{h\to0}\frac{\frac{1}{2+h}-\frac12}{h}\)
+C: \(\displaystyle\lim_{h\to0}\frac{\frac{1}{x+h}-\frac1x}{h}\)
+D: \(\displaystyle\lim_{h\to0}\frac{\frac{1}{2+h}-\frac1h}{h}\)
+ANS: B
+S: The derivative at \(x=a\) is \(\displaystyle\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\). With \(a=2\) and \(f(2)=\tfrac12\), that is choice B (its value is \(-\tfrac14\)). A adds instead of subtracting, C is the general derivative rather than the one at \(x=2\), and D subtracts \(\tfrac1h\) instead of \(f(2)\).
+
+Q: Find the derivative of \(f(x)=|x-3|\) at the point \((1,2)\).
+A: \(-1\)
+B: \(0\)
+C: \(1\)
+D: Does not exist
+ANS: A
+S: Near \(x=1\), \(x-3\) is negative, so \(f(x)=3-x\) and \(f'(x)=-1\). The only corner (where the derivative fails to exist) is at \(x=3\).
+
+Q: Three curves are graphed on the same axes. Curve A is a straight line through the origin, increasing from left to right. Curve B is a cubic with a local maximum at \((-1,2)\) and a local minimum at \((1,-2)\). Curve C is an upward-opening parabola with vertex \((0,-3)\) that crosses the \(x\)-axis at \(x=-1\) and \(x=1\). Which identifies \(f(x)\), \(f'(x)\) and \(f''(x)\)?
+A: A is \(f(x)\), B is \(f'(x)\), C is \(f''(x)\)
+B: B is \(f(x)\), C is \(f'(x)\), A is \(f''(x)\)
+C: C is \(f(x)\), B is \(f'(x)\), A is \(f''(x)\)
+D: \(f(x)\) is not differentiable, so \(f'(x)\) and \(f''(x)\) cannot be graphed
+ANS: B
+S: Each derivative drops the degree by one. The cubic (B) is \(f\). Its slope is zero at \(x=\pm1\), exactly where parabola C crosses the \(x\)-axis, so C is \(f'\). The parabola's vertex is at \(x=0\), where line A crosses zero, so A is \(f''\). Indeed \(f(x)=x^3-3x\), \(f'(x)=3x^2-3\), \(f''(x)=6x\).
+
+Q: Find \(f'(x)\) for \(f(x)=3x^4-5x^2+7x-12\).
+A: \(f'(x)=12x^3-10x-5\)
+B: \(f'(x)=12x^3-10x+7\)
+C: \(f'(x)=4x^3-5x+7\)
+D: \(f'(x)=6x-12\)
+ANS: B
+S: Power rule term by term: \(3\cdot4x^3-5\cdot2x+7-0=12x^3-10x+7\). The constant \(-12\) differentiates to \(0\).
+
+Q: Find all values of \(x\) at which the graph of \(f(x)=2x^3-9x^2+7\) has a horizontal tangent line.
+A: \(x=0\) and \(x=-3\)
+B: \(x=0\) and \(x=3\)
+C: \(x=1\) and \(x=-1\)
+D: \(x=-3\) and \(x=3\)
+ANS: B
+S: Horizontal tangents occur where \(f'(x)=0\): \(f'(x)=6x^2-18x=6x(x-3)=0\), so \(x=0\) or \(x=3\).
+
+Q: Differentiate \(y=\dfrac{3x}{x^2+4}\).
+A: \(y'=\dfrac{3}{2x}\)
+B: \(y'=\dfrac{3}{x^2+4}\)
+C: \(y'=\dfrac{3(4-x^2)}{(x^2+4)^2}\)
+D: \(y'=\dfrac{3x^2-12}{(x^2+4)^2}\)
+ANS: C
+S: Quotient rule: \(y'=\dfrac{3(x^2+4)-3x(2x)}{(x^2+4)^2}=\dfrac{12-3x^2}{(x^2+4)^2}=\dfrac{3(4-x^2)}{(x^2+4)^2}\). D subtracts in the wrong order; A divides the two derivatives.
+
+Q: Find \(\dfrac{dy}{dx}\) for \(y=\sqrt{x}\,(2x-5)\).
+A: \(\dfrac{dy}{dx}=\dfrac{1}{\sqrt{x}}\)
+B: \(\dfrac{dy}{dx}=\dfrac{6x+5}{2\sqrt{x}}\)
+C: \(\dfrac{dy}{dx}=\dfrac{6x-5}{2\sqrt{x}}\)
+D: \(\dfrac{dy}{dx}=\dfrac{4\sqrt{x}+2x-5}{2\sqrt{x}}\)
+ANS: C
+S: Rewrite \(y=2x^{3/2}-5x^{1/2}\). Then \(y'=3x^{1/2}-\tfrac52x^{-1/2}=\dfrac{6x}{2\sqrt{x}}-\dfrac{5}{2\sqrt{x}}=\dfrac{6x-5}{2\sqrt{x}}\). A multiplies the two derivatives, a common error.
+
+Q: Find \(\dfrac{dy}{dx}\) for \(y=5\sin x+3\cos x-2x^3\).
+A: \(5\cos x+3\sin x-6x^2\)
+B: \(-5\cos x-3\sin x-6x^2\)
+C: \(5\cos x-3\sin x-6x^2\)
+D: \(-5\cos x+3\sin x-6x^2\)
+ANS: C
+S: \(\dfrac{d}{dx}\sin x=\cos x\) and \(\dfrac{d}{dx}\cos x=-\sin x\), so \(y'=5\cos x-3\sin x-6x^2\).
+
+Q: Find the equation of the tangent line to the graph of \(f(x)=2\sec x\) at the point \((0,2)\).
+A: \(y=2\)
+B: \(y=-2\)
+C: \(y=2x\)
+D: \(y=0\)
+ANS: A
+S: \(f'(x)=2\sec x\tan x\), so \(f'(0)=2(1)(0)=0\). The tangent is horizontal through \((0,2)\): \(y=2\).
+
+Q: Differentiate \(y=\csc x\cot x\).
+A: \(y'=-\csc x\left(\cot^2x+\csc^2x\right)\)
+B: \(y'=\csc x\left(\cot^2x-\csc^2x\right)\)
+C: \(y'=-\csc x\left(\csc x+\cot x\right)\)
+D: \(y'=-1\)
+ANS: A
+S: Product rule: \(y'=(-\csc x\cot x)(\cot x)+(\csc x)(-\csc^2x)=-\csc x\left(\cot^2x+\csc^2x\right)\).
+
+Q: Find \(f'(x)\) for \(f(x)=\cos x\tan x\).
+A: \(f'(x)=-\sin x\sec^2x\)
+B: \(f'(x)=\cos x\)
+C: \(f'(x)=1+\sin^2x\)
+D: \(f'(x)=-\sin x\tan x\)
+ANS: B
+S: Simplify first: \(\cos x\cdot\dfrac{\sin x}{\cos x}=\sin x\), so \(f'(x)=\cos x\).
+
+Q: Find the derivative of \(f(x)=\cos^2x+\sec^2x\).
+A: \(-2\sin x+2\sec x\)
+B: \(-2\cos x\sin x+2\sec^2x\)
+C: \(2\sec^2x\tan x-2\sin x\cos x\)
+D: \(2\cos x\sin x+2\sec x\tan x\)
+ANS: C
+S: Chain rule on each square: \(\dfrac{d}{dx}\cos^2x=2\cos x(-\sin x)\) and \(\dfrac{d}{dx}\sec^2x=2\sec x(\sec x\tan x)\). Total: \(2\sec^2x\tan x-2\sin x\cos x\).
+
+Q: Find the derivative at \(x=a\) for \(f(x)=\sqrt{\sin 2x}\).
+A: \(\dfrac{1}{2\sqrt{\sin 2a}}\)
+B: \(\dfrac{\cos 2a}{\sqrt{\sin 2a}}\)
+C: \(\dfrac{2\cos 2a}{\sqrt{\sin 2a}}\)
+D: \(-\dfrac{\cos 2a}{\sqrt{\sin 2a}}\)
+ANS: B
+S: \(f(x)=(\sin 2x)^{1/2}\), so \(f'(x)=\tfrac12(\sin 2x)^{-1/2}\cdot\cos 2x\cdot2=\dfrac{\cos 2x}{\sqrt{\sin 2x}}\). At \(x=a\): \(\dfrac{\cos 2a}{\sqrt{\sin 2a}}\). C forgets the \(\tfrac12\) from the power; A forgets the inner derivatives.
+
+Q: Use the table to find \(h'(2)\) if \(h(x)=f\big(g(x)\big)\).
+T: \(x\)|1|2|3;\(f(x)\)|3|5|1;\(g(x)\)|3|1|2;\(f'(x)\)|4|6|2;\(g'(x)\)|5|3|7
+A: \(18\)
+B: \(15\)
+C: \(12\)
+D: \(4\)
+ANS: C
+S: \(h'(2)=f'\big(g(2)\big)\cdot g'(2)=f'(1)\cdot3=4\cdot3=12\). Choice A (18) is the common mistake \(f'(2)\cdot g'(2)\).
+
+Q: Find \(f'(x)\) for \(f(x)=x^2\ln x-\dfrac{x^2}{2}+3\).
+A: \(2x\ln x\)
+B: \(2x\ln x+x\)
+C: \(\dfrac{2}{x}-x\)
+D: \(x\ln x\)
+ANS: A
+S: Product rule on \(x^2\ln x\): \(2x\ln x+x^2\cdot\dfrac1x=2x\ln x+x\). Subtract the derivative of \(\dfrac{x^2}{2}\), which is \(x\): \(f'(x)=2x\ln x\).
+
+Q: Find the derivative of \(y=\dfrac{\ln\left(e^{2x}+1\right)}{x}\).
+A: \(y'=\dfrac{1}{x^2}\left[\dfrac{2xe^{2x}}{e^{2x}+1}-\ln\left(e^{2x}+1\right)\right]\)
+B: \(y'=\dfrac{1}{x^2}\left[\ln\left(e^{2x}+1\right)-\dfrac{2xe^{2x}}{e^{2x}+1}\right]\)
+C: \(y'=\dfrac{2e^{2x}}{e^{2x}+1}\)
+D: \(y'=\dfrac{1}{x^2}\left[\dfrac{2x}{e^{2x}+1}-\ln\left(e^{2x}+1\right)\right]\)
+ANS: A
+S: Let \(u=\ln\left(e^{2x}+1\right)\), so \(u'=\dfrac{2e^{2x}}{e^{2x}+1}\). Quotient rule: \(y'=\dfrac{x\,u'-u\cdot1}{x^2}\), which is choice A. B reverses the order of the quotient rule; D drops the chain-rule factor \(2e^{2x}\).
+
+Q: Find \(f'(x)\) for \(f(x)=e^{2\ln x}+xe^x\), where \(x>0\).
+A: \(2x+e^x+xe^x\)
+B: \(2x+xe^x\)
+C: \(\dfrac{2}{x}+e^x\)
+D: \(2x+e^x-xe^x\)
+ANS: A
+S: Simplify: \(e^{2\ln x}=e^{\ln x^2}=x^2\), with derivative \(2x\). Product rule on \(xe^x\): \(e^x+xe^x\). Total: \(2x+e^x+xe^x\).
+
+Q: Find the \(x\)-coordinate where the graph of \(f(x)=e^{\sin x}\) has a slope of \(0\).
+A: \(0\)
+B: \(\dfrac{\pi}{4}\)
+C: \(\dfrac{\pi}{2}\)
+D: None of these
+ANS: C
+S: \(f'(x)=\cos x\cdot e^{\sin x}\). Since \(e^{\sin x}\) is always positive, the slope is \(0\) only when \(\cos x=0\), so \(x=\dfrac{\pi}{2}\) (also \(\dfrac{3\pi}{2}\), etc.). At \(x=0\) the slope is \(1\), not \(0\).
+
+Q: Find the second derivative of \(y\) with respect to \(x\) for \(y=\left(2x^2+3\right)^2\).
+A: \(8\left(2x^2+3\right)\)
+B: \(24\left(2x^2+1\right)\)
+C: \(8x\left(2x^2+3\right)^2\)
+D: \(32x\left(2x^2+3\right)\)
+ANS: B
+S: \(y'=2\left(2x^2+3\right)(4x)=16x^3+24x\), so \(y''=48x^2+24=24\left(2x^2+1\right)\).
+
+Q: A strictly increasing function \(f\) satisfies \(f(2)=5\) and \(f'(2)=4\). What is the slope of the inverse function at the point \((5,2)\)?
+A: \(-4\)
+B: \(\dfrac14\)
+C: \(-\dfrac14\)
+D: It cannot be determined without the equation of \(f\).
+ANS: B
+S: For inverse functions, \(\left(f^{-1}\right)'(b)=\dfrac{1}{f'(a)}\) when \(f(a)=b\). So the slope at \((5,2)\) is \(\dfrac{1}{f'(2)}=\dfrac14\). No equation is needed.
+
+Q: Find the derivative with respect to \(x\) of \(\sin^{-1}\left(e^{3x}\right)\).
+A: \(\dfrac{3e^{3x}}{\sqrt{1-e^{6x}}}\)
+B: \(-\dfrac{3e^{3x}}{\sqrt{1-e^{6x}}}\)
+C: \(\dfrac{3e^{3x}}{1+e^{6x}}\)
+D: \(\dfrac{e^{3x}}{\sqrt{1-e^{6x}}}\)
+ANS: A
+S: \(\dfrac{d}{dx}\sin^{-1}u=\dfrac{u'}{\sqrt{1-u^2}}\). With \(u=e^{3x}\): \(u'=3e^{3x}\) and \(u^2=e^{6x}\). B is the derivative of \(\cos^{-1}\); C uses the \(\tan^{-1}\) form; D drops the chain-rule factor \(3\).
+
+Q: Find \(\dfrac{dy}{dx}\) if \(y^2-6xy+2x^2=12\).
+A: \(\dfrac{3y+2x}{y-3x}\)
+B: \(\dfrac{3y-2x}{y-3x}\)
+C: \(\dfrac{2x}{3x-y}\)
+D: \(\dfrac{6y-4x}{2y}\)
+ANS: B
+S: Differentiate implicitly: \(2yy'-6\left(y+xy'\right)+4x=0\). Collect the \(y'\) terms: \(y'(2y-6x)=6y-4x\), so \(y'=\dfrac{6y-4x}{2y-6x}=\dfrac{3y-2x}{y-3x}\).
+
+Q: If \(e^{xy}=5\), what is \(\dfrac{dy}{dx}\) at the point \(\left(2,\tfrac{\ln 5}{2}\right)\)?
+A: \(-\dfrac{\ln 5}{4}\)
+B: \(\dfrac{\ln 5}{4}\)
+C: \(-\ln 5\)
+D: \(1\)
+ANS: A
+S: Differentiate: \(e^{xy}\left(y+xy'\right)=0\). Since \(e^{xy}\neq0\), \(y'=-\dfrac{y}{x}\). At \(\left(2,\tfrac{\ln 5}{2}\right)\): \(y'=-\dfrac{\ln 5/2}{2}=-\dfrac{\ln 5}{4}\).
+
+Q: At what point(s) on the curve \(x^2+4y^2=16\) is the tangent line vertical?
+A: \((-4,0)\) and \((4,0)\)
+B: \((0,2)\) and \((0,-2)\)
+C: \((-16,0)\) and \((16,0)\)
+D: \((0,4)\) and \((0,-4)\)
+ANS: A
+S: Implicitly, \(2x+8yy'=0\), so \(y'=-\dfrac{x}{4y}\). The tangent is vertical where the denominator is \(0\): \(y=0\), so \(x^2=16\) and \(x=\pm4\). Choice B gives the horizontal tangents.
+</script>
+
+<script type="text/plain" id="form-b">
+Q: Which expression is the limit definition of the derivative of \(f(x)=x^2\) at the point \((4,16)\)?
+A: \(\displaystyle\lim_{h\to0}\frac{(4+h)^2+16}{h}\)
+B: \(\displaystyle\lim_{h\to0}\frac{(x+h)^2-x^2}{h}\)
+C: \(\displaystyle\lim_{h\to0}\frac{(4+h)^2-h^2}{h}\)
+D: \(\displaystyle\lim_{h\to0}\frac{(4+h)^2-16}{h}\)
+ANS: D
+S: The derivative at \(x=a\) is \(\displaystyle\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\). With \(a=4\) and \(f(4)=16\), that is choice D (its value is \(8\)). A adds instead of subtracting, B is the general derivative, and C subtracts \(h^2\) instead of \(f(4)\).
+
+Q: Find the derivative of \(f(x)=|x+1|\) at the point \((-4,3)\).
+A: \(1\)
+B: \(0\)
+C: \(-1\)
+D: Does not exist
+ANS: C
+S: Near \(x=-4\), \(x+1\) is negative, so \(f(x)=-(x+1)\) and \(f'(x)=-1\). The only corner is at \(x=-1\).
+
+Q: Three curves are graphed on the same axes. Curve A is a cubic that falls overall from upper left to lower right, with a local minimum at \((-1,-2)\) and a local maximum at \((1,2)\). Curve B is a downward-opening parabola with vertex \((0,3)\) that crosses the \(x\)-axis at \(x=-1\) and \(x=1\). Curve C is a straight line through the origin, decreasing from left to right. Which identifies \(f(x)\), \(f'(x)\) and \(f''(x)\)?
+A: A is \(f(x)\), B is \(f'(x)\), C is \(f''(x)\)
+B: C is \(f(x)\), B is \(f'(x)\), A is \(f''(x)\)
+C: B is \(f(x)\), A is \(f'(x)\), C is \(f''(x)\)
+D: \(f(x)\) is not differentiable, so \(f'(x)\) and \(f''(x)\) cannot be graphed
+ANS: A
+S: Each derivative drops the degree by one, so the cubic (A) is \(f\). A has turning points at \(x=\pm1\), exactly where parabola B crosses the \(x\)-axis, so B is \(f'\). B's vertex is at \(x=0\), where line C crosses zero, so C is \(f''\). Indeed \(f(x)=-x^3+3x\), \(f'(x)=-3x^2+3\), \(f''(x)=-6x\).
+
+Q: Find \(f'(x)\) for \(f(x)=5x^3+2x^2-9x+4\).
+A: \(f'(x)=15x^2+4x-5\)
+B: \(f'(x)=5x^2+2x-9\)
+C: \(f'(x)=15x^2+2x-9\)
+D: \(f'(x)=15x^2+4x-9\)
+ANS: D
+S: Power rule term by term: \(15x^2+4x-9\); the constant \(4\) differentiates to \(0\). A wrongly combines \(-9\) and \(+4\).
+
+Q: Find all values of \(x\) at which the graph of \(f(x)=x^3+6x^2-15\) has a horizontal tangent line.
+A: \(x=0\) and \(x=-4\)
+B: \(x=0\) and \(x=4\)
+C: \(x=-2\) and \(x=2\)
+D: \(x=-4\) and \(x=4\)
+ANS: A
+S: \(f'(x)=3x^2+12x=3x(x+4)=0\), so \(x=0\) or \(x=-4\).
+
+Q: Differentiate \(y=\dfrac{2x}{x^2+9}\).
+A: \(y'=\dfrac{1}{x}\)
+B: \(y'=\dfrac{2(9-x^2)}{(x^2+9)^2}\)
+C: \(y'=\dfrac{2x^2-18}{(x^2+9)^2}\)
+D: \(y'=\dfrac{2}{x^2+9}\)
+ANS: B
+S: Quotient rule: \(y'=\dfrac{2(x^2+9)-2x(2x)}{(x^2+9)^2}=\dfrac{18-2x^2}{(x^2+9)^2}=\dfrac{2(9-x^2)}{(x^2+9)^2}\). C subtracts in the wrong order; A divides the two derivatives.
+
+Q: Find \(\dfrac{dy}{dx}\) for \(y=\sqrt{x}\,(4x+3)\).
+A: \(\dfrac{dy}{dx}=\dfrac{2}{\sqrt{x}}\)
+B: \(\dfrac{dy}{dx}=\dfrac{12x-3}{2\sqrt{x}}\)
+C: \(\dfrac{dy}{dx}=\dfrac{4x+3}{2\sqrt{x}}\)
+D: \(\dfrac{dy}{dx}=\dfrac{12x+3}{2\sqrt{x}}\)
+ANS: D
+S: Rewrite \(y=4x^{3/2}+3x^{1/2}\). Then \(y'=6x^{1/2}+\tfrac32x^{-1/2}=\dfrac{12x}{2\sqrt{x}}+\dfrac{3}{2\sqrt{x}}=\dfrac{12x+3}{2\sqrt{x}}\). A multiplies the two derivatives; C keeps only one term of the product rule.
+
+Q: Find \(\dfrac{dy}{dx}\) for \(y=4\cos x-7\sin x+3x^2\).
+A: \(-4\sin x-7\cos x+6x\)
+B: \(4\sin x-7\cos x+6x\)
+C: \(-4\sin x+7\cos x+6x\)
+D: \(4\sin x+7\cos x+6x\)
+ANS: A
+S: \(\dfrac{d}{dx}\cos x=-\sin x\) and \(\dfrac{d}{dx}\sin x=\cos x\), so \(y'=-4\sin x-7\cos x+6x\).
+
+Q: Find the equation of the tangent line to the graph of \(f(x)=3\tan x\) at the point \((0,0)\).
+A: \(y=3\)
+B: \(y=0\)
+C: \(y=3x\)
+D: \(y=x\)
+ANS: C
+S: \(f'(x)=3\sec^2x\), so \(f'(0)=3\). Through \((0,0)\) with slope \(3\): \(y=3x\).
+
+Q: Differentiate \(y=\tan x\sin x\).
+A: \(y'=\sec^2x\cos x\)
+B: \(y'=\sin x\left(\sec^2x+1\right)\)
+C: \(y'=\sin x\left(\sec^2x-1\right)\)
+D: \(y'=1\)
+ANS: B
+S: Product rule: \(y'=\sec^2x\cdot\sin x+\tan x\cdot\cos x=\sin x\sec^2x+\sin x=\sin x\left(\sec^2x+1\right)\). A multiplies the two derivatives.
+
+Q: Find \(f'(x)\) for \(f(x)=\sin x\sec x\).
+A: \(f'(x)=\cos x\sec x\tan x\)
+B: \(f'(x)=-\sin x\)
+C: \(f'(x)=1+\tan x\)
+D: \(f'(x)=\sec^2x\)
+ANS: D
+S: Simplify first: \(\sin x\cdot\dfrac{1}{\cos x}=\tan x\), so \(f'(x)=\sec^2x\).
+
+Q: Find the derivative of \(f(x)=\tan^2x-\cos^2x\).
+A: \(2\tan x\sec^2x+2\sin x\cos x\)
+B: \(2\tan x\sec^2x-2\sin x\cos x\)
+C: \(2\sec^2x+2\sin x\)
+D: \(2\tan x+2\sin x\cos x\)
+ANS: A
+S: Chain rule on each square: \(\dfrac{d}{dx}\tan^2x=2\tan x\sec^2x\) and \(\dfrac{d}{dx}\cos^2x=2\cos x(-\sin x)\). Subtracting the second gives \(2\tan x\sec^2x+2\sin x\cos x\). B misses that subtracting a negative makes a positive.
+
+Q: Find the derivative at \(x=a\) for \(f(x)=\sqrt{\cos 3x}\).
+A: \(-\dfrac{3\sin 3a}{\sqrt{\cos 3a}}\)
+B: \(\dfrac{1}{2\sqrt{\cos 3a}}\)
+C: \(-\dfrac{3\sin 3a}{2\sqrt{\cos 3a}}\)
+D: \(\dfrac{3\sin 3a}{2\sqrt{\cos 3a}}\)
+ANS: C
+S: \(f(x)=(\cos 3x)^{1/2}\), so \(f'(x)=\tfrac12(\cos 3x)^{-1/2}\cdot(-\sin 3x)\cdot3=-\dfrac{3\sin 3x}{2\sqrt{\cos 3x}}\). A forgets the \(\tfrac12\); D drops the negative from the derivative of cosine.
+
+Q: Use the table to find \(h'(1)\) if \(h(x)=g\big(f(x)\big)\).
+T: \(x\)|1|2|3;\(f(x)\)|2|3|1;\(g(x)\)|3|1|2;\(f'(x)\)|5|4|6;\(g'(x)\)|2|7|3
+A: \(10\)
+B: \(7\)
+C: \(20\)
+D: \(35\)
+ANS: D
+S: \(h'(1)=g'\big(f(1)\big)\cdot f'(1)=g'(2)\cdot5=7\cdot5=35\). Choice A (10) is the common mistake \(g'(1)\cdot f'(1)\).
+
+Q: Find \(f'(x)\) for \(f(x)=x^3\ln x-\dfrac{x^3}{3}+8\).
+A: \(3x^2\ln x+x^2\)
+B: \(3x^2\ln x\)
+C: \(3x\ln x\)
+D: \(\dfrac{3}{x}-x^2\)
+ANS: B
+S: Product rule on \(x^3\ln x\): \(3x^2\ln x+x^3\cdot\dfrac1x=3x^2\ln x+x^2\). Subtract the derivative of \(\dfrac{x^3}{3}\), which is \(x^2\): \(f'(x)=3x^2\ln x\).
+
+Q: Find the derivative of \(y=\dfrac{\ln\left(x^2+1\right)}{x^2}\).
+A: \(y'=\dfrac{1}{x^2+1}\)
+B: \(y'=\dfrac{1}{x^3}\left[2\ln\left(x^2+1\right)-\dfrac{2x^2}{x^2+1}\right]\)
+C: \(y'=\dfrac{1}{x^3}\left[\dfrac{2x^2}{x^2+1}-2\ln\left(x^2+1\right)\right]\)
+D: \(y'=\dfrac{1}{x^3}\left[\dfrac{2x}{x^2+1}-2\ln\left(x^2+1\right)\right]\)
+ANS: C
+S: Let \(u=\ln\left(x^2+1\right)\), so \(u'=\dfrac{2x}{x^2+1}\). Quotient rule: \(y'=\dfrac{x^2u'-2xu}{x^4}=\dfrac{1}{x^3}\left[\dfrac{2x^2}{x^2+1}-2\ln\left(x^2+1\right)\right]\). B reverses the order of the quotient rule; A divides the derivatives.
+
+Q: Find \(f'(x)\) for \(f(x)=x\,e^{\ln x}+e^{3x}\), where \(x>0\).
+A: \(2x+e^{3x}\)
+B: \(1+3e^{3x}\)
+C: \(x+3e^{3x}\)
+D: \(2x+3e^{3x}\)
+ANS: D
+S: Simplify: \(e^{\ln x}=x\), so \(x\,e^{\ln x}=x^2\), with derivative \(2x\). Chain rule: \(\dfrac{d}{dx}e^{3x}=3e^{3x}\). Total: \(2x+3e^{3x}\).
+
+Q: Find the \(x\)-coordinate where the graph of \(f(x)=e^{\cos x}\) has a slope of \(0\).
+A: \(\dfrac{\pi}{2}\)
+B: \(\pi\)
+C: \(\dfrac{\pi}{4}\)
+D: None of these
+ANS: B
+S: \(f'(x)=-\sin x\cdot e^{\cos x}\). Since \(e^{\cos x}\) is always positive, the slope is \(0\) only when \(\sin x=0\): \(x=0,\pi,2\pi,\dots\) Of the choices, only \(\pi\) works. At \(\dfrac{\pi}{2}\) the slope is \(-1\).
+
+Q: Find the second derivative of \(y\) with respect to \(x\) for \(y=\left(x^3+2\right)^2\).
+A: \(6x\left(5x^3+4\right)\)
+B: \(6x^2\left(x^3+2\right)\)
+C: \(18x^4\)
+D: \(6\left(x^3+2\right)\)
+ANS: A
+S: \(y'=2\left(x^3+2\right)\left(3x^2\right)=6x^5+12x^2\), so \(y''=30x^4+24x=6x\left(5x^3+4\right)\). B is the first derivative, not the second.
+
+Q: A strictly increasing function \(f\) satisfies \(f(1)=4\) and \(f'(1)=\tfrac13\). What is the slope of the inverse function at the point \((4,1)\)?
+A: \(-3\)
+B: \(\dfrac13\)
+C: \(3\)
+D: It cannot be determined without the equation of \(f\).
+ANS: C
+S: \(\left(f^{-1}\right)'(b)=\dfrac{1}{f'(a)}\) when \(f(a)=b\). So the slope at \((4,1)\) is \(\dfrac{1}{1/3}=3\).
+
+Q: Find the derivative with respect to \(x\) of \(\tan^{-1}\left(e^{2x}\right)\).
+A: \(\dfrac{2e^{2x}}{\sqrt{1-e^{4x}}}\)
+B: \(\dfrac{2e^{2x}}{1+e^{4x}}\)
+C: \(\dfrac{e^{2x}}{1+e^{4x}}\)
+D: \(\dfrac{2e^{2x}}{1+e^{2x}}\)
+ANS: B
+S: \(\dfrac{d}{dx}\tan^{-1}u=\dfrac{u'}{1+u^2}\). With \(u=e^{2x}\): \(u'=2e^{2x}\) and \(u^2=e^{4x}\). A uses the \(\sin^{-1}\) form; C drops the factor \(2\); D forgets to square \(u\).
+
+Q: Find \(\dfrac{dy}{dx}\) if \(x^2+4xy-3y^2=6\).
+A: \(\dfrac{x+2y}{2x-3y}\)
+B: \(-\dfrac{x}{3y}\)
+C: \(\dfrac{2x+4y}{4x}\)
+D: \(\dfrac{x+2y}{3y-2x}\)
+ANS: D
+S: Differentiate implicitly: \(2x+4\left(y+xy'\right)-6yy'=0\). Collect the \(y'\) terms: \(y'(4x-6y)=-2x-4y\), so \(y'=\dfrac{2x+4y}{6y-4x}=\dfrac{x+2y}{3y-2x}\). A has the sign of the denominator flipped.
+
+Q: If \(e^{xy}=4\), what is \(\dfrac{dy}{dx}\) at the point \((\ln 4,\,1)\)?
+A: \(-\ln 4\)
+B: \(\dfrac{1}{\ln 4}\)
+C: \(-\dfrac{1}{\ln 4}\)
+D: \(4\)
+ANS: C
+S: Differentiate: \(e^{xy}\left(y+xy'\right)=0\), so \(y'=-\dfrac{y}{x}\). At \((\ln 4,\,1)\): \(y'=-\dfrac{1}{\ln 4}\). A inverts the fraction.
+
+Q: At what point(s) on the curve \(9x^2+y^2=36\) is the tangent line vertical?
+A: \((0,6)\) and \((0,-6)\)
+B: \((-2,0)\) and \((2,0)\)
+C: \((-6,0)\) and \((6,0)\)
+D: \((-36,0)\) and \((36,0)\)
+ANS: B
+S: Implicitly, \(18x+2yy'=0\), so \(y'=-\dfrac{9x}{y}\). The tangent is vertical where \(y=0\): \(9x^2=36\), so \(x=\pm2\). Choice A gives the horizontal tangents.
+</script>
+
+<script>
+{
+const L='ABCD';
+function parse(id){
+  const out=[];let cur=null;
+  for(const raw of document.getElementById(id).textContent.split('\n')){
+    const line=raw.trim();if(!line)continue;
+    const i=line.indexOf(':');const k=line.slice(0,i),v=line.slice(i+1).trim();
+    if(k==='Q'){cur={q:v,o:[]};out.push(cur)}
+    else if('ABCD'.includes(k)&&k.length===1)cur.o.push(v);
+    else if(k==='ANS')cur.a=L.indexOf(v);
+    else if(k==='S')cur.s=v;
+    else if(k==='T')cur.t=v.split(';').map(r=>r.split('|'));
+  }
+  return out;
+}
+const FORMS={a:parse('form-a'),b:parse('form-b')};
+const grid=document.getElementById('grid'),score=document.getElementById('score');
+let form='a';
+const store=(k,v)=>{try{v===undefined?v=localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}return v};
+const table=t=>t?`<table class="t">${t.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`:'';
+function typeset(){const M=window.MathJax;if(M&&M.startup&&M.startup.promise)M.startup.promise.then(()=>M.typesetPromise([grid])).catch(()=>{})}
+function render(){
+  grid.innerHTML=FORMS[form].map((p,i)=>`<button class="card" aria-pressed="false" aria-label="Question ${i+1}, tap to flip"><div class="inner">
+  <div class="face front"><div class="num">Question ${i+1}<span>2 pts</span></div><div class="q">${p.q}${table(p.t)}</div>
+  <ol class="opts">${p.o.map((t,j)=>`<li><b>${L[j]}.</b><span>${t}</span></li>`).join('')}</ol><div class="hint">Tap to see the answer</div></div>
+  <div class="face back"><div class="num">Question ${i+1}<span>Form ${form.toUpperCase()}</span></div>
+  <div class="ans">Answer: ${L[p.a]}<small>${p.o[p.a]}</small></div><p class="sol">${p.s}</p><div class="hint">Tap to flip back</div></div>
+  </div></button>`).join('');
+  document.getElementById('tab-a').setAttribute('aria-selected',form==='a');
+  document.getElementById('tab-b').setAttribute('aria-selected',form==='b');
+  count();typeset();
+}
+function count(){const n=grid.querySelectorAll('.card.flipped').length;score.textContent=`Form ${form.toUpperCase()} · ${n} of 24 cards flipped`}
+grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;c.classList.toggle('flipped');c.setAttribute('aria-pressed',c.classList.contains('flipped'));count()});
+function go(f){form=f;if(location.hash!=='#form-'+f)history.replaceState(null,'','#form-'+f);render()}
+document.getElementById('tab-a').onclick=()=>go('a');
+document.getElementById('tab-b').onclick=()=>go('b');
+document.getElementById('flipAll').onclick=()=>{grid.querySelectorAll('.card').forEach(c=>{c.classList.add('flipped');c.setAttribute('aria-pressed','true')});count()};
+document.getElementById('reset').onclick=()=>{grid.querySelectorAll('.card').forEach(c=>{c.classList.remove('flipped');c.setAttribute('aria-pressed','false')});count()};
+function mode(m){document.body.classList.toggle('mode-answer',m==='ans');document.getElementById('mAns').setAttribute('aria-pressed',m==='ans');document.getElementById('mSol').setAttribute('aria-pressed',m!=='ans');store('dpt-mode',m)}
+document.getElementById('mSol').onclick=()=>mode('sol');
+document.getElementById('mAns').onclick=()=>mode('ans');
+mode(store('dpt-mode')==='ans'?'ans':'sol');
+const fromHash=()=>location.hash==='#form-b'?'b':'a';
+window.addEventListener('hashchange',()=>{if(fromHash()!==form){form=fromHash();render()}});
+form=fromHash();render();
+}
+</script>
+</body>
+</html>
