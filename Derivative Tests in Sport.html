@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivative Tests in Sport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: coach-at-the-whiteboard: direct, energetic, precise
+   IDEA: a performance-analysis screen — film paused on the athlete's curve, with rate panels stacked under it
+   PICTURE: three linked live graphs (f, f′, f″) with one shared cursor and tangent line
+   COLOUR and TYPE: track-tartan red band, white ground, ink; blue/red for rising/falling, teal/orange for concavity; Barlow Condensed + Inter
+   LAYOUT: red title band, then the explorer (graphs left, readout and test verdicts right), the two tests, then practice */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10161d);--ink:light-dark(#14202b,#e9eef3);--mute:light-dark(#5b6873,#9aa7b2);
+--line:light-dark(#e6eaee,#24303a);--card:light-dark(#f4f6f8,#161f28);--track:light-dark(#c23d2c,#a8382a);
+--rise:light-dark(#1f6fc4,#5aa8f0);--fall:light-dark(#c8402f,#ff7a63);--cup:light-dark(#0e877b,#3cc9b8);--cdown:light-dark(#c9740c,#f0a447)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--track);color:#fff;padding-bottom:28px}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px);margin-bottom:8px}h3{font-size:22px;margin-bottom:6px}
+header p{max-width:62ch;margin:10px 0 0;font-size:17px}
+.small{font-size:13px;color:var(--mute)}header .small{color:#ffe3de}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rise);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.story{max-width:70ch;margin:0 0 16px}
+.ex{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.fig{position:relative}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:ew-resize}
+.main{height:340px}.sub{height:170px;border-top:1px solid var(--line)}.sub2{height:240px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.read{background:var(--card);border-radius:14px;padding:16px}
+.read table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.read td{padding:4px 0;white-space:nowrap}.read td+td{text-align:right;font-weight:600}
+.say{font-size:17px;font-weight:600;margin:10px 0 0}
+.test{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.test b.v{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;margin-top:4px}
+.note{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--card)}
+ol{padding-left:20px;margin:6px 0 0}li{margin-bottom:6px}
+.qs{margin-top:18px}
+.alt{background:var(--card)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:14px}
+.card{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.card p{margin:6px 0 0}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow .lab{font-weight:600;width:7.5em;font-variant-numeric:tabular-nums}
+.prow .fb{flex-basis:100%;font-size:15px}
+.ok{color:var(--cup)}.bad{color:var(--fall)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btns .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hide{display:none}
+#practice .fig{background:var(--bg);border-radius:14px;margin-top:10px}
+@media(max-width:520px){.prow .lab{width:100%}}
+@media(max-width:820px){.ex{grid-template-columns:minmax(0,1fr)}.main{height:290px}.sub{height:150px}}
+@media(prefers-reduced-motion:no-preference){.fb{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Peaks, valleys and bends</h1>
+  <p>Drag across any graph. The f′ and f″ panels show why the athlete's curve rises, falls and bends, and the two derivative tests turn that into a verdict.</p>
+  <p class="small">Models are simplified for teaching; the numbers are illustrative.</p>
+</div></header>
+
+<section class="band" id="explore"><div class="wrap">
+  <div class="chips" id="chips"></div>
+  <p class="story" id="story"></p>
+  <div class="ex">
+    <div>
+      <div class="fig main"><canvas id="cf" aria-label="Graph of f"></canvas></div>
+      <div class="fig sub"><canvas id="c1" aria-label="Graph of the first derivative"></canvas></div>
+      <div class="fig sub"><canvas id="c2" aria-label="Graph of the second derivative"></canvas></div>
+      <label class="small" for="xs">Move the cursor</label>
+      <input type="range" id="xs" min="0" max="1000" value="200">
+      <div class="legend">
+        <span><i style="background:var(--rise)"></i>rising (f′ &gt; 0)</span>
+        <span><i style="background:var(--fall)"></i>falling (f′ &lt; 0)</span>
+        <span><i style="background:var(--cup)"></i>concave up (f″ &gt; 0)</span>
+        <span><i style="background:var(--cdown)"></i>concave down (f″ &lt; 0)</span>
+      </div>
+      <p class="small">The coloured strip under the top graph shows concavity. Dots mark critical points; squares mark inflection points. The cursor snaps to them.</p>
+    </div>
+    <aside>
+      <div class="read">
+        <table><tbody id="vals"></tbody></table>
+        <p class="say" id="say"></p>
+      </div>
+      <div class="test"><span class="small" id="t1h">First derivative test</span><div id="t1"></div></div>
+      <div class="test"><span class="small">Second derivative test</span><div id="t2"></div></div>
+      <div class="note" id="cnote"></div>
+      <div class="qs"><h3>Coach's questions</h3><ol id="qs"></ol></div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band alt" id="tests"><div class="wrap">
+  <h2>Two tests, one question: peak, dip or neither?</h2>
+  <p class="story">Both start at a critical point c, where f′(c) = 0 (or f′ is undefined). They check different evidence.</p>
+  <div class="cards">
+    <div class="card"><h3>First derivative test</h3><p>Look at the sign of f′ just left and just right of c. <b>+ to −</b>: local max. <b>− to +</b>: local min. <b>No sign change</b>: neither. It always gives an answer when f′ exists around c.</p></div>
+    <div class="card"><h3>Second derivative test</h3><p>Look at f″(c). <b>f″(c) &lt; 0</b>: concave down, local max. <b>f″(c) &gt; 0</b>: concave up, local min. <b>f″(c) = 0</b>: no conclusion. Quick, but it fails on the bike-route and flat-bottom presets.</p></div>
+    <div class="card"><h3>Concavity and inflection</h3><p>Where f″ &gt; 0, f′ is increasing; where f″ &lt; 0, f′ is decreasing. An inflection point is where f″ changes sign. In sport it is often the moment of fastest gain, like week 10 of the training block.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="practice"><div class="wrap">
+  <h2>Read f from f′ alone</h2>
+  <p class="story" id="pstory"></p>
+  <div class="fig sub2"><canvas id="pp" aria-label="Graph of f prime for practice"></canvas></div>
+  <div id="prows"></div>
+  <div class="btns"><button class="go" id="chk">Check answers</button><button id="nw">New graph</button><span id="score" class="small"></span></div>
+  <p id="pmsg" class="small"></p>
+  <div id="pfwrap" class="hide"><h3>Here is f itself</h3><div class="fig sub2"><canvas id="pf" aria-label="Graph of f revealed"></canvas></div></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=(v,d=2)=>(Math.abs(v)<5e-10?0:v).toFixed(d).replace('-','−');
+const tf=v=>Math.abs(v)<1e-9?'0':String(+v.toPrecision(4)).replace('-','−');
+const css={};
+function readColors(){const el=document.createElement('i');document.body.appendChild(el);for(const k of ['ink','mute','line','rise','fall','cup','cdown','bg']){el.style.color='var(--'+k+')';css[k]=getComputedStyle(el).color}el.remove()}
+
+const jv=3.2,SA=11.8,ST=1.3,SK=0.08;
+const sprintDist=t=>SA*t-SA*ST*(1-Math.exp(-t/ST))-SK*t*t/2;
+const P=[
+{name:'Vertical jump',l0:'h(t) · height (m)',l1:"h′(t) · velocity (m/s)",l2:"h″(t) · acceleration (m/s²)",x:'t',xu:'s',fu:'m',u1:'m/s',u2:'m/s²',
+ a:0,b:2*jv/9.8,f:t=>jv*t-4.9*t*t,d1:t=>jv-9.8*t,d2:t=>-9.8,crit:[jv/9.8],infl:[],
+ story:"A volleyball blocker leaves the floor at 3.2 m/s. h(t) is the rise of their centre of mass above take-off height.",
+ w:{ic:'Still rising, but gravity is slowing the climb.',dc:'Falling, and picking up speed on the way down.'},
+ note:c=>`Top of the jump: ${fmt(9.8*0+jv*c-4.9*c*c)} m at t = ${fmt(c)} s. h″ is −9.8 everywhere, so every critical point of h must be a maximum.`,
+ qs:["Why does h″ stay at −9.8 the whole time? What does that guarantee about the critical point?","A teammate takes off at 3.6 m/s. Without graphing, when do they reach the top? (Set h′(t) = 0.)"]},
+{name:'100 m sprint',l0:'v(t) · speed (m/s)',l1:"v′(t) · acceleration (m/s²)",l2:"v″(t) · change in acceleration (m/s³)",x:'t',xu:'s',fu:'m/s',u1:'m/s²',u2:'m/s³',
+ a:0,b:10.1,f:t=>SA*(1-Math.exp(-t/ST))-SK*t,d1:t=>SA/ST*Math.exp(-t/ST)-SK,d2:t=>-(SA/(ST*ST))*Math.exp(-t/ST),crit:[ST*Math.log(SA/(ST*SK))],infl:[],
+ story:"Here the function is the sprinter's speed v(t). Its maximum is top speed, found where acceleration v′ switches from positive to negative.",
+ w:{ic:'Speeding up, but each second adds less speed than the last.',dc:'Past top speed: decelerating toward the line.'},
+ note:c=>`Top speed ≈ ${fmt(P[1].f(c))} m/s at t = ${fmt(c)} s, about ${Math.round(sprintDist(c))} m into the race. After that, the athlete is slowing down even while still running hard.`,
+ qs:["At top speed, what is the sprinter's acceleration? Which test confirms it is a maximum?","v″ < 0 for the whole race. What does that say about how acceleration changes from the blocks onward?"]},
+{name:'Training block',l0:'P(w) · performance index',l1:"P′(w) · points per week",l2:"P″(w) · points per week²",x:'week',xu:'',fu:'pts',u1:'pts/wk',u2:'pts/wk²',
+ a:0,b:20,f:w=>-(0.02*w**3)+0.6*w*w-4.5*w+80,d1:w=>-(0.06*w*w)+1.2*w-4.5,d2:w=>-0.12*w+1.2,crit:[5,15],infl:[10],
+ story:"A swimmer's performance index across a 20-week block. Heavy early loading causes fatigue before adaptation kicks in.",
+ w:{du:'Fatigue is dragging the score down, but the drop is easing.',iu:'Improving, and the gains are speeding up.',ic:'Still improving, but the gains are tapering off.',dc:'Overreaching: the score is falling, faster each week.'},
+ note:c=>c<10?`Week 5 is the fatigue trough: P = ${fmt(P[2].f(5),1)}.`:`Week 15 is peak form: P = ${fmt(P[2].f(15),1)}. Week 0 also scores 80, so this local max ties the starting value on [0, 20].`,
+ inote:"Week 10 is an inflection point: P″ switches from + to −, so P′ is at its largest. This is the week of fastest improvement.",
+ qs:["Week 0 and week 15 both score 80. Which one is a local maximum, and which is just an endpoint?","A coach wants to start the taper when gains begin to slow. Which week is that, and which derivative tells you?"]},
+{name:'Bike climb',l0:'E(d) · elevation (m)',l1:"E′(d) · grade (m per km)",l2:"E″(d) · change in grade",x:'d',xu:'km',fu:'m',u1:'m/km',u2:'m/km²',
+ a:0,b:6,f:d=>4*(d-3)**3+120,d1:d=>12*(d-3)**2,d2:d=>24*(d-3),crit:[3],infl:[3],
+ story:"A cyclist's elevation along a 6 km climb. At the 3 km mark the road goes level for an instant, then climbs again.",
+ w:{ic:'Climbing, but the grade is easing toward flat.',iu:'Climbing, and the grade is getting steeper.'},
+ note:()=>"E′(3) = 0, but E′ is positive on both sides, so this is not a hilltop. The rider keeps gaining height.",
+ inote:"d = 3 is also an inflection point: E″ changes sign here. A critical point and an inflection point can coincide.",
+ qs:["E′(3) = 0 but the rider never crests a hill. Which test shows that, and what does it check?","Why does the second derivative test give no answer at d = 3?"]},
+{name:'Snowboard flat-bottom',l0:'y(x) · height (m)',l1:"y′(x) · slope",l2:"y″(x) · change in slope (per m)",x:'x',xu:'m',fu:'m',u1:'',u2:'/m',
+ a:0,b:10,f:x=>0.004*(x-5)**4,d1:x=>0.016*(x-5)**3,d2:x=>0.048*(x-5)**2,crit:[5],infl:[],
+ story:"Profile of a snowboard park run: down into a wide, flat-bottomed dip and up the other side.",
+ w:{du:'Dropping in, but the slope is flattening out.',iu:'Climbing out, and the slope is getting steeper.'},
+ note:()=>"x = 5 is the lowest point. Here y″(5) = 0, so the second derivative test is silent, yet y′ goes from − to +: a true minimum.",
+ qs:["Both y′(5) = 0 and y″(5) = 0. Does that mean there is no minimum? Use the first derivative test.","Compare with the bike climb: f″ = 0 at a critical point in both. What decides the different outcomes?"]}
+];
+let cur=0,cx=0;
+
+function ticks(lo,hi,n){const s0=(hi-lo)/n,p=10**Math.floor(Math.log10(s0)),m=s0/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(v);return out}
+function range(fn,a,b,zero){let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const y=fn(a+(b-a)*i/200);lo=Math.min(lo,y);hi=Math.max(hi,y)}if(zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(hi-lo<1e-9){hi+=1;lo-=1}const p=(hi-lo)*.1;return [lo-p,hi+p]}
+
+function plot(cv,o){
+  const r=cv.getBoundingClientRect();if(!r.width)return;
+  const d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const W=r.width,H=r.height,L=46,R=12,T=24,B=o.strip?34:24;
+  const X=x=>L+(x-o.a)/(o.b-o.a)*(W-L-R),Y=y=>T+(o.hi-y)/(o.hi-o.lo)*(H-T-B);
+  cv._inv=px=>o.a+(px-L)/(W-L-R)*(o.b-o.a);
+  g.font='12px Inter, system-ui, sans-serif';g.lineWidth=1;
+  for(const v of ticks(o.lo,o.hi,H<200?3:5)){g.strokeStyle=css.line;g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-R,Y(v));g.stroke();g.fillStyle=css.mute;g.textAlign='right';g.textBaseline='middle';g.fillText(tf(v),L-6,Y(v))}
+  for(const v of ticks(o.a,o.b,W<420?4:7)){g.fillStyle=css.mute;g.textAlign='center';g.textBaseline='top';g.fillText(tf(v),X(v),H-B+(o.strip?14:5))}
+  g.fillStyle=css.ink;g.font='600 13px Inter, system-ui, sans-serif';g.textAlign='left';g.textBaseline='top';g.fillText(o.ylab,L,3);
+  g.save();g.beginPath();g.rect(L,T-4,W-L-R,H-T-B+8);g.clip();
+  const yz=Math.max(T,Math.min(H-B,Y(0)));
+  if(o.lo<0&&o.hi>0){g.strokeStyle=css.ink;g.globalAlpha=.55;g.lineWidth=1.2;g.beginPath();g.moveTo(L,yz);g.lineTo(W-R,yz);g.stroke();g.globalAlpha=1}
+  const N=Math.max(60,Math.min(400,Math.round(W))),xs=[],ys=[];
+  for(let i=0;i<=N;i++){const x=o.a+(o.b-o.a)*i/N;xs.push(x);ys.push(o.fn(x))}
+  if(o.fill){g.globalAlpha=.18;for(let i=0;i<N;i++){g.fillStyle=(ys[i]+ys[i+1])/2>=0?o.fill[0]:o.fill[1];g.beginPath();g.moveTo(X(xs[i]),yz);g.lineTo(X(xs[i]),Y(ys[i]));g.lineTo(X(xs[i+1]),Y(ys[i+1]));g.lineTo(X(xs[i+1]),yz);g.fill()}g.globalAlpha=1}
+  g.lineWidth=3;g.lineCap='round';let i=0;
+  while(i<N){const c=o.col((xs[i]+xs[i+1])/2);g.strokeStyle=c;g.beginPath();g.moveTo(X(xs[i]),Y(ys[i]));while(i<N&&o.col((xs[i]+xs[i+1])/2)===c){g.lineTo(X(xs[i+1]),Y(ys[i+1]));i++}g.stroke()}
+  if(o.tan!=null){const x0=o.tan,y0=o.fn(x0),m=o.d1(x0),h=(o.b-o.a)*.2;g.strokeStyle=css.ink;g.lineWidth=1.5;g.setLineDash([6,5]);g.beginPath();g.moveTo(X(x0-h),Y(y0-m*h));g.lineTo(X(x0+h),Y(y0+m*h));g.stroke();g.setLineDash([])}
+  g.restore();
+  if(o.strip){for(let i=0;i<N;i++){g.fillStyle=o.strip((xs[i]+xs[i+1])/2);g.fillRect(X(xs[i]),H-B+3,X(xs[i+1])-X(xs[i])+.5,7)}}
+  for(const m of o.marks||[]){const px=X(m.x),py=Y(o.fn(m.x));g.fillStyle=css.bg;g.strokeStyle=css.ink;g.lineWidth=2;g.beginPath();if(m.sq)g.rect(px-5,py-5,10,10);else g.arc(px,py,5.5,0,7);g.fill();g.stroke();
+    if(m.t){g.fillStyle=css.ink;g.font='700 14px Inter, system-ui, sans-serif';g.textAlign='center';g.textBaseline='bottom';const up=py>T+26;g.textBaseline=up?'bottom':'top';g.fillText(m.t,px,up?py-9:py+9)}}
+  if(o.cur!=null){const px=X(o.cur);g.strokeStyle=css.mute;g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.moveTo(px,T);g.lineTo(px,H-B);g.stroke();g.setLineDash([]);g.fillStyle=css.ink;g.beginPath();g.arc(px,Y(o.fn(o.cur)),6,0,7);g.fill()}
+}
+
+function drawEx(){
+  const p=P[cur],rf=range(p.f,p.a,p.b,false),r1=range(p.d1,p.a,p.b,true),r2=range(p.d2,p.a,p.b,true);
+  const sgn1=x=>p.d1(x)>=0?css.rise:css.fall,sgn2=x=>p.d2(x)>=0?css.cup:css.cdown;
+  plot($('#cf'),{a:p.a,b:p.b,lo:rf[0],hi:rf[1],fn:p.f,d1:p.d1,col:sgn1,strip:sgn2,tan:cx,cur:cx,ylab:p.l0,marks:[...p.crit.map(x=>({x})),...p.infl.filter(x=>!p.crit.includes(x)).map(x=>({x,sq:1}))]});
+  plot($('#c1'),{a:p.a,b:p.b,lo:r1[0],hi:r1[1],fn:p.d1,col:sgn1,fill:[css.rise,css.fall],cur:cx,ylab:p.l1,marks:p.crit.map(x=>({x}))});
+  plot($('#c2'),{a:p.a,b:p.b,lo:r2[0],hi:r2[1],fn:p.d2,col:sgn2,fill:[css.cup,css.cdown],cur:cx,ylab:p.l2,marks:p.infl.map(x=>({x,sq:1}))});
+}
+function u(v,un){return un?`${v} ${un}`:v}
+function readout(){
+  const p=P[cur],f=p.f(cx),a=p.d1(cx),b=p.d2(cx),name=p.l0.split(' ')[0];
+  const rows=[[`${p.x}`,u(fmt(cx),p.xu)],[name,u(fmt(f),p.fu)],[name.replace('(','′(').replace(/^(\w)′?\(/,'$1′('),u(fmt(a),p.u1)],[name.replace(/^(\w)\(/,'$1″('),u(fmt(b),p.u2)]];
+  $('#vals').innerHTML=rows.map(r=>`<tr><td></td><td></td></tr>`).join('');
+  [...$('#vals').rows].forEach((tr,i)=>{tr.cells[0].textContent=rows[i][0];tr.cells[1].textContent=rows[i][1]});
+  const near=p.crit.find(c=>Math.abs(c-cx)<1e-9);
+  const key=(a>=0?'i':'d')+(b>0?'u':'c');
+  $('#say').textContent=near!=null?'Flat for an instant: the first derivative is 0 here.':(p.w[key]||`${a>0?'Increasing':'Decreasing'} and concave ${b>0?'up':'down'}.`);
+  const c=p.crit.reduce((m,v)=>Math.abs(v-cx)<Math.abs(m-cx)?v:m),dl=(p.b-p.a)*.01,sL=p.d1(c-dl),sR=p.d1(c+dl);
+  const s=v=>v>0?'+':'−';
+  const v1=sL>0&&sR<0?'Local maximum':sL<0&&sR>0?'Local minimum':'Neither (no sign change)';
+  $('#t1h').textContent=`First derivative test at ${p.x} = ${fmt(c)}`;
+  $('#t1').innerHTML='<span></span><b class="v"></b>';
+  $('#t1 span').textContent=`f′ left of c: ${s(sL)}   ·   f′ right of c: ${s(sR)}`;$('#t1 b').textContent=v1;
+  const d2=p.d2(c),z=Math.abs(d2)<1e-9;
+  $('#t2').innerHTML='<span></span><b class="v"></b>';
+  $('#t2 span').textContent=`f″(c) = ${fmt(d2)}${z?'':d2<0?' < 0, concave down':' > 0, concave up'}`;
+  $('#t2 b').textContent=z?'Inconclusive: use the first test':d2<0?'Local maximum':'Local minimum';
+  const nearI=p.infl.find(x=>Math.abs(x-cx)<(p.b-p.a)*.02);
+  $('#cnote').textContent=(nearI!=null&&p.inote&&!p.crit.includes(nearI))?p.inote:p.note(c)+(nearI!=null&&p.inote&&p.crit.includes(nearI)?' '+p.inote:'');
+}
+function setX(x){const p=P[cur];x=Math.max(p.a,Math.min(p.b,x));for(const c of [...p.crit,...p.infl])if(Math.abs(c-x)<(p.b-p.a)*.02)x=c;cx=x;$('#xs').value=Math.round((x-p.a)/(p.b-p.a)*1000);drawEx();readout()}
+function pick(i){cur=i;const p=P[i];[...$('#chips').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#story').textContent=p.story;
+  $('#qs').innerHTML=p.qs.map(()=>'<li></li>').join('');[...$('#qs').children].forEach((li,j)=>li.textContent=p.qs[j]);setX(p.a+(p.crit[0]-p.a)*.45)}
+$('#chips').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.name}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+$('#xs').addEventListener('input',e=>{const p=P[cur];setX(p.a+e.target.value/1000*(p.b-p.a))});
+for(const id of ['#cf','#c1','#c2']){const cv=$(id);let drag=false;
+  const mv=e=>{const r=cv.getBoundingClientRect();if(cv._inv)setX(cv._inv(e.clientX-r.left))};
+  cv.addEventListener('pointerdown',e=>{drag=true;mv(e)});cv.addEventListener('pointermove',e=>{if(drag)mv(e)});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,()=>drag=false)}
+
+/* practice */
+const ST2=[
+ {fp:"E′(d), how fast a trail runner's elevation changes (m per km)",f:'elevation',max:'a hilltop',min:'a valley floor'},
+ {fp:"v(t), a swimmer's velocity away from the starting wall (m/s)",f:'distance from the wall',max:'farthest from the wall',min:'closest to the wall'},
+ {fp:"S′(w), the weekly change in a lifter's training score",f:'training score',max:'a peak',min:'a trough'},
+ {fp:"h′(t), the vertical velocity of a gymnast's hips during a routine",f:'hip height',max:'a high point',min:'a low point'}];
+let Q=null,right=0,total=0;
+function gen(){
+  const n=Math.random()<.5?2:3;let rs;
+  do{rs=Array.from({length:n},()=>1.2+Math.random()*7.6).sort((a,b)=>a-b)}while(rs.some((r,i)=>i&&r-rs[i-1]<1.8)||rs[n-1]-rs[0]<3.6);
+  const ms=rs.map(()=>Math.random()<.3?2:1),k=Math.random()<.5?1:-1;
+  const raw=x=>k*rs.reduce((p,r,i)=>p*Math.pow(x-r,ms[i]),1);
+  let M=0;const lo=Math.max(0,rs[0]-1.2),hi=Math.min(10,rs[n-1]+1.2);for(let i=0;i<=400;i++)M=Math.max(M,Math.abs(raw(lo+(hi-lo)*i/400)));
+  const fp=x=>raw(x)/M*2,F=[0],N=500;
+  for(let i=1;i<=N;i++){const x0=(i-1)*10/N,x1=i*10/N;F.push(F[i-1]+(fp(x0)+fp(x1))/2*(x1-x0))}
+  const f=x=>{const t=Math.max(0,Math.min(N,x/10*N)),i=Math.min(N-1,Math.floor(t));return F[i]+(F[i+1]-F[i])*(t-i)};
+  const f2=x=>(fp(x+1e-4)-fp(x-1e-4))/2e-4;
+  const pts=rs.map((r,i)=>{const L=fp(r-.05),R=fp(r+.05);return {x:r,t:'ABC'[i],ans:ms[i]===2?'n':L>0?'max':'min',L,R,d2:ms[i]===2?0:f2(r)}});
+  return {fp,f,pts,s:ST2[Math.floor(Math.random()*ST2.length)],done:false};
+}
+function drawP(){if(!Q)return;
+  plot($('#pp'),{a:0,b:10,lo:-2.3,hi:2.3,fn:Q.fp,col:x=>Q.fp(x)>=0?css.rise:css.fall,fill:[css.rise,css.fall],ylab:Q.s.fp.split(',')[0],marks:Q.pts.map(p=>({x:p.x,t:p.t}))});
+  if(Q.done){const r=range(Q.f,0,10,false);plot($('#pf'),{a:0,b:10,lo:r[0],hi:r[1],fn:Q.f,col:x=>Q.fp(x)>=0?css.rise:css.fall,strip:x=>{const h=1e-3;return (Q.fp(x+h)-Q.fp(x-h))>=0?css.cup:css.cdown},ylab:Q.s.f,marks:Q.pts.map(p=>({x:p.x,t:p.t}))})}
+}
+const lbl={max:'Max',min:'Min',n:'Neither'};
+function newQ(){Q=gen();$('#pfwrap').classList.add('hide');$('#pmsg').textContent='';
+  $('#pstory').textContent=`The graph shows ${Q.s.fp}. You can't see the ${Q.s.f} itself. At each labelled point, does the ${Q.s.f} reach a local max, a local min, or neither?`;
+  $('#prows').innerHTML=Q.pts.map((p,i)=>`<div class="prow" data-i="${i}"><span class="lab">${p.t} at x ≈ ${fmt(p.x,1)}</span>${['max','min','n'].map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${lbl[k]}</button>`).join('')}<div class="fb"></div></div>`).join('');
+  drawP()}
+$('#prows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||Q.done)return;const row=b.closest('.prow');[...row.querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x===b));Q.pts[+row.dataset.i].pick=b.dataset.k});
+$('#chk').addEventListener('click',()=>{if(Q.done)return;if(Q.pts.some(p=>!p.pick)){$('#pmsg').textContent='Pick an answer for every point first.';return}
+  Q.done=true;$('#pmsg').textContent='';
+  [...$('#prows').children].forEach((row,i)=>{const p=Q.pts[i],ok=p.pick===p.ans;right+=ok;total++;const s=v=>v>0?'+':'−';
+    const why=p.ans==='n'?`f′ touches 0 but stays ${s(p.L)} on both sides, so the ${Q.s.f} has no turn here. f″ = 0 too, so the second test can't decide.`
+      :`f′ goes ${s(p.L)} to ${s(p.R)}: ${p.ans==='max'?Q.s.max:Q.s.min}. Second test: f″ ≈ ${fmt(p.d2)} ${p.d2<0?'< 0 (concave down)':'> 0 (concave up)'} agrees.`;
+    const fb=row.querySelector('.fb');fb.innerHTML='<b></b> <span></span>';fb.querySelector('b').className=ok?'ok':'bad';fb.querySelector('b').textContent=ok?'✓ Correct.':`✗ It's ${lbl[p.ans]}.`;fb.querySelector('span').textContent=why});
+  $('#score').textContent=`Score: ${right} / ${total}`;$('#pfwrap').classList.remove('hide');requestAnimationFrame(drawP)});
+$('#nw').addEventListener('click',newQ);
+
+function all(){readColors();drawEx();drawP()}
+const ro=new ResizeObserver(()=>{drawEx();drawP()});ro.observe($('#explore'));ro.observe($('#practice'));
+const mo=new MutationObserver(all);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+readColors();pick(0);newQ();
+if(document.fonts)document.fonts.ready.then(all);
+}
+</script>
+</body>
+</html>
